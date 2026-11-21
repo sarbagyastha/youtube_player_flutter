@@ -4,6 +4,8 @@
 
 import lldb
 
+import utils.transport
+import utils.session
 def handle_new_rx_page(frame: lldb.SBFrame, bp_loc, extra_args, intern_dict):
     """Intercept NOTIFY_DEBUGGER_ABOUT_RX_PAGES and touch the pages."""
     base = frame.register["x0"].GetValueAsAddress()
