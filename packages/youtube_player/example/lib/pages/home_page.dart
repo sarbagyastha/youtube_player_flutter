@@ -32,7 +32,7 @@ class const HomePage({super.key}) extends StatelessWidget {
               padding: const .fromLTRB(16, 0, 16, 16),
               child: Text(
                 'The YouTube IFrame player in native WebViews on Android, '
-                'iOS, macOS and the web. Pick a demo to explore a feature.',
+                'iOS, macOS, Linux and the web. Pick a demo to explore a feature.',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,7 +11,7 @@ import 'package:youtube_player/youtube_player.dart';
 
 /// Fullscreen state of a `YoutubePlayer` from this package.
 ///
-/// On Android, iOS and macOS fullscreen is presented by Flutter, so the
+/// On Android, iOS, macOS and Linux fullscreen is presented by Flutter, so the
 /// player's controls stay visible. On the web it is the browser's fullscreen,
 /// which must be started from a user gesture. Get it with
 /// [YoutubeFullScreen.of]. Its value is `true` while fullscreen.
@@ -143,12 +145,25 @@ bool get isMobilePlatform =>
     !kIsWeb &&
     (defaultTargetPlatform == .android || defaultTargetPlatform == .iOS);
 
+const _linuxWindowChannel = MethodChannel('youtube_player_linux');
+
+void _setLinuxWindowFullscreen(String token, bool fullscreen) {
+  _linuxWindowChannel.invokeMethod<void>('setWindowFullscreen', {
+    'token': token,
+    'fullscreen': fullscreen,
+  }).ignore();
+}
+
 /// Hides system bars and, when [lock]ed, applies [orientation].
-/// No-op on the web and desktop.
+/// On Linux it also presents the containing window fullscreen.
 void applyFullScreenSystemUi({
   required bool lock,
   required FullscreenOrientation orientation,
+  String? linuxWindowToken,
 }) {
+  if (!kIsWeb && defaultTargetPlatform == .linux && linuxWindowToken != null) {
+    _setLinuxWindowFullscreen(linuxWindowToken, true);
+  }
   if (!isMobilePlatform) return;
   SystemChrome.setEnabledSystemUIMode(.immersiveSticky);
   if (!lock) return;
@@ -165,8 +180,11 @@ void applyFullScreenSystemUi({
   }
 }
 
-/// Restores system bars and orientations. No-op on the web and desktop.
-void restoreSystemUi() {
+/// Restores system bars, orientations and the Linux window.
+void restoreSystemUi({String? linuxWindowToken}) {
+  if (!kIsWeb && defaultTargetPlatform == .linux && linuxWindowToken != null) {
+    _setLinuxWindowFullscreen(linuxWindowToken, false);
+  }
   if (!isMobilePlatform) return;
   SystemChrome.setEnabledSystemUIMode(.edgeToEdge);
   SystemChrome.setPreferredOrientations(const []);

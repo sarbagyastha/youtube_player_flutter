@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
+const exampleAppId = 'np.com.sarbagyastha.youtube-player-flutter.example';
+
 const videoIds = [
   'j4lDDQTKN8s',
   'H5v3kku4y6Q',

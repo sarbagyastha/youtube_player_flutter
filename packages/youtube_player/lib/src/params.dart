@@ -93,7 +93,7 @@ final class const YoutubePlayerParams({
 
   /// The client identity sent to YouTube (as `https://<appId>` Referer and
   /// origin). Defaults to the Android application id / Apple bundle id.
-  /// Required on Windows and Linux.
+  /// Required on Linux.
   ///
   /// See https://developers.google.com/youtube/terms/required-minimum-functionality#embedded-player-api-client-identity
   final String? appId,
@@ -116,7 +116,7 @@ final class const YoutubePlayerParams({
   /// More player UI elements, beyond [PlayerElement.values], for
   /// `YoutubePlayerController.elementVisibility` to decide on and for clicks
   /// to be matched against, e.g. `{PlayerElement.custom('.ytp-chrome-top')}`.
-  /// Android, iOS and macOS only.
+  /// Android, iOS, macOS and Linux only.
   final Set<PlayerElement> customElements = const {},
 }) {
   /// Creates player parameters; defaults match the IFrame API's.

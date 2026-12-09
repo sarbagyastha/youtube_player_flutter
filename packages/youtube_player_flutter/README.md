@@ -11,7 +11,7 @@
 
 <p align="center">
 <a href="https://pub.dev/packages/youtube_player_flutter"><img src="https://img.shields.io/pub/v/youtube_player_flutter.svg" alt="pub"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20·%20iOS%20·%20macOS%20·%20Web-0F0F12" alt="platforms">
+<img src="https://img.shields.io/badge/platforms-Android%20·%20iOS%20·%20macOS%20·%20Linux%20·%20Web-0F0F12" alt="platforms">
 <a href="https://yt.sarbagyastha.com.np"><img src="https://img.shields.io/badge/Web-Demo-deeppink.svg" alt="Web Demo"></a>
 <a href="https://github.com/sarbagyastha/youtube_player_flutter"><img src="https://img.shields.io/github/stars/sarbagyastha/youtube_player_flutter?color=deeppink" alt="Stars"></a>
 <a href="https://github.com/sarbagyastha/youtube_player_flutter/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-BSD--3-blueviolet" alt="BSD-3 License"></a>
@@ -24,14 +24,14 @@
 Version 11 swaps the engine under the hood. The player now runs on
 [youtube_player](https://pub.dev/packages/youtube_player): a small native
 WebView per platform, driven through [Pigeon](https://pub.dev/packages/pigeon)
-Native Interop (JNI on Android, FFI on iOS and macOS). There are no platform
-channels, and no `webview_flutter`.
+Native Interop (JNI on Android, FFI on iOS and macOS). There is no
+`webview_flutter`.
 
 | | |
 |---|---|
 | ⚡ **Straight to native** | Calls go directly to the native player instead of through platform channels. Commands (`playVideo`, `seekTo`, …) return `void`, and getters (`currentTime`, `volume`, `playerState`, …) return values right away. No `await` needed. |
 | 🏎️ **Faster start, lighter playback** | The player is created and loaded in one call. Progress updates run on a timer and skip unchanged values. Android can use Hybrid Composition++. |
-| 📺 **Fullscreen, rebuilt** | The old overlay workaround is gone. On Android, iOS and macOS, the same native view moves into a lightweight fullscreen route, with no reload and no second WebView. The page underneath stops rendering, and your controls come along. |
+| 📺 **Fullscreen, rebuilt** | The old overlay workaround is gone. On Android, iOS, macOS and Linux, the same native view moves into a lightweight fullscreen route, with no reload and no second WebView. The page underneath stops rendering, and your controls come along. |
 | 🎞️ **Smoother controls** | The seek bar repaints instead of rebuilding and moves smoothly. The time label updates once a second. Hidden controls ignore position updates, and the buffering spinner rests while it's hidden. |
 | 👀 **Polite autoplay** | `autoPlayWhenVisible` waits until at least half the player is on screen, and only one player autoplays at a time, as YouTube's Required Minimum Functionality asks. |
 | 📜 **Scroll friendly** | Swiping up and down inside a scroll view scrolls the list, not the player into fullscreen. |
@@ -44,14 +44,14 @@ Coming from v10? Jump to [🧳 Coming from v10](#-6-coming-from-v10). The full l
 | | |
 |---|---|
 | 🎛️ **YouTube-style controls** | Play/pause, seek bar, time, playback speed, playlist next/previous and fullscreen, all drawn in Flutter. The web uses YouTube's own controls. |
-| 👆 **Drag to seek** | Drag left or right on the player to scrub (Android, iOS, macOS). |
+| 👆 **Drag to seek** | Drag left or right on the player to scrub (Android, iOS, macOS, Linux). |
 | ↕️ **Swipe or rotate to fullscreen** | Swipe up, or turn the device to landscape. Swipe down or press back to return (Android, iOS, macOS). |
 | 🎨 **Themeable** | Restyle the controls with `YoutubePlayerTheme`, or replace them with your own `builder`. |
 | 🔑 **No API key** | Uses the official [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference). |
 
-| Android | iOS | macOS | Web |
-|:-:|:-:|:-:|:-:|
-| ✅ | ✅ | ✅ | ✅ |
+| Android | iOS | macOS | Linux | Web |
+|:-:|:-:|:-:|:-:|:-:|
+| ✅ | ✅ | ✅ | ✅ | ✅ |
 
 > 💡 This package re-exports the full [youtube_player](https://pub.dev/packages/youtube_player) API (`YoutubePlayerController`, `YoutubePlayerParams`, `YoutubeValueBuilder`, …). If YouTube's own controls are all you need, or you're building a completely custom UI, use `youtube_player` directly.
 
@@ -74,13 +74,14 @@ Coming from v10? Jump to [🧳 Coming from v10](#-6-coming-from-v10). The full l
 flutter pub add youtube_player_flutter
 ```
 
-**Requirements:** Dart 3.14+ and Flutter 3.50+.
+**Requirements:** Dart 3.14.2+ and Flutter 3.50.2+.
 
 Then a few platform notes:
 
 - 🤖 **Android:** API 24+. Nothing else to do.
 - 🍎 **iOS / macOS:** iOS 15+ and macOS 12+. Requires Swift Package Manager (Flutter's default). CocoaPods is not supported.
 - 💻 **macOS:** enable `com.apple.security.network.client` in your entitlements.
+- 🐧 **Linux:** install WebKitGTK 4.1 and the Wayland client development libraries. `YoutubePlayerParams.appId` is required. See the [youtube_player setup notes](https://pub.dev/packages/youtube_player#-1-pack-your-bags).
 - 🌐 **Web:** any modern browser, including `--wasm` builds. The browser sends pointer input and fullscreen to the YouTube iframe, so the web player uses YouTube's own controls and the browser's fullscreen.
 
 ✨ *Optional extras*, such as Hybrid Composition++ on Android and a custom client identity (`YoutubePlayerParams.appId`), are covered in the [youtube_player setup notes](https://pub.dev/packages/youtube_player#-1-pack-your-bags).
@@ -228,7 +229,7 @@ These are the parts that change:
 
 ### 🧰 Update your toolchain
 
-- Dart `^3.14.0` and Flutter `>=3.50.0`.
+- Dart `^3.14.2` and Flutter `>=3.50.2`.
 - Android `minSdk 24`, iOS 15, macOS 12.
 - iOS and macOS apps must use Swift Package Manager. If you're still on CocoaPods, run `flutter config --enable-swift-package-manager`.
 

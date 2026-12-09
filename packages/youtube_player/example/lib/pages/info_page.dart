@@ -17,7 +17,10 @@ class const InfoPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DemoScaffold(
     title: 'Info & events',
-    create: () => YoutubePlayerController.fromVideoId(videoId: videoIds[1]),
+    create: () => YoutubePlayerController.fromVideoId(
+      videoId: videoIds[1],
+      params: const YoutubePlayerParams(appId: exampleAppId),
+    ),
     children: const [
       VideoHeader(),
       SectionCard(

@@ -1,3 +1,10 @@
+## 4.1.0
+
+**December 9, 2026**
+
+- Adds Linux support through `youtube_player_linux`, using WebKitGTK composited as a Flutter texture.
+- Requires Dart `^3.14.2` and Flutter `>=3.50.2`.
+
 ## 4.0.3
 
 **November 21, 2026**

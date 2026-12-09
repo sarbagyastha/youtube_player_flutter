@@ -50,7 +50,7 @@ class YoutubePlayerController({
   ///
   /// Asked once for each of [PlayerElement.values] and
   /// [YoutubePlayerParams.customElements] when the player is created; change
-  /// visibility later with [setElementVisible]. Android, iOS and macOS only.
+  /// visibility later with [setElementVisible]. Android, iOS, macOS and Linux only.
   ///
   /// YouTube's terms restrict obscuring player branding; hiding elements is
   /// at your own risk.
@@ -58,7 +58,7 @@ class YoutubePlayerController({
 
   /// Decides what happens when the user clicks the player UI: links that
   /// leave the player (title, channel, logo, related videos) and, on Android,
-  /// iOS and macOS, buttons such as share or watch later.
+  /// iOS, macOS and Linux, buttons such as share or watch later.
   ///
   /// [NavigationRequest.element] says what was clicked. Without a handler,
   /// related videos load in place and other links open externally. On the
@@ -396,7 +396,7 @@ class YoutubePlayerController({
       !_hidden.containsKey(element.name);
 
   /// Shows or hides one of YouTube's own player UI [element]s, e.g. the
-  /// logo. Overrides [elementVisibility]. Android, iOS and macOS only.
+  /// logo. Overrides [elementVisibility]. Android, iOS, macOS and Linux only.
   void setElementVisible(PlayerElement element, bool visible) {
     if (_closed) return;
     final hidden = _hidden;

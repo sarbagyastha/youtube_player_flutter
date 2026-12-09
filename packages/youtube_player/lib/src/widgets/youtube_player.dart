@@ -58,7 +58,7 @@ class const YoutubePlayer({
   ///
   /// The overlay is not shown in native fullscreen. A custom fullscreen
   /// button can call [YoutubePlayerController.enterFullScreen] on Android,
-  /// macOS and the web; iPhone only allows the player's own button.
+  /// macOS, Linux and the web; iPhone only allows the player's own button.
   final Widget Function(BuildContext context, YoutubePlayerValue value)?
   controlsBuilder,
 }) extends StatefulWidget {

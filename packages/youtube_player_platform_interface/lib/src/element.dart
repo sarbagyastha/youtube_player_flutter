@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 /// may stop matching when YouTube changes its markup; use
 /// [PlayerElement.custom] to target anything else.
 ///
-/// Showing, hiding and intercepting elements works on Android, iOS and macOS.
+/// Showing, hiding and intercepting elements works on Android, iOS, macOS and Linux.
 /// Browsers do not let a page reach into the cross-origin player iframe, so
 /// it has no effect on the web.
 @immutable

@@ -8,12 +8,12 @@
 <p align="center">
 <b>Play YouTube videos inline in Flutter, with the official
 <a href="https://developers.google.com/youtube/iframe_api_reference">IFrame Player API</a>.</b><br>
-⚡ Synchronous APIs, native WebViews, no platform channels, no <code>webview_flutter</code>.
+⚡ Synchronous APIs, native WebViews, direct player calls, no <code>webview_flutter</code>.
 </p>
 
 <p align="center">
 <a href="https://pub.dev/packages/youtube_player"><img src="https://img.shields.io/pub/v/youtube_player?include_prereleases&color=E5102C" alt="pub"></a>
-<img src="https://img.shields.io/badge/platforms-Android%20·%20iOS%20·%20macOS%20·%20Web-0F0F12" alt="platforms">
+<img src="https://img.shields.io/badge/platforms-Android%20·%20iOS%20·%20macOS%20·%20Linux%20·%20Web-0F0F12" alt="platforms">
 <a href="https://github.com/sarbagyastha/youtube_player_flutter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3-blueviolet" alt="BSD-3 License"></a>
 </p>
 
@@ -24,9 +24,9 @@
 | | |
 |---|---|
 | ⚡ **Synchronous APIs** | No `await` in sight. Native interop (JNI, FFI, `js_interop`) replaces platform channels, and player state is cached, so commands return `void` and getters return values ([why?](#-synchronous-thanks-to-native-interop)). |
-| 🪶 **Small native hosts** | A plain system WebView on Android, iOS and macOS, driven through [Pigeon](https://pub.dev/packages/pigeon) Native Interop (JNI on Android, FFI on iOS/macOS). Direct calls, no platform channels, no `webview_flutter`. |
+| 🪶 **Small native hosts** | A plain system WebView on Android, iOS, macOS and Linux. Android, iOS and macOS use [Pigeon](https://pub.dev/packages/pigeon) Native Interop, while Linux hosts WebKitGTK in a nested Wayland compositor. Direct player calls, no `webview_flutter`. |
 | 🌐 **Web & Wasm** | On the web, `YT.Player` is driven directly through `dart:js_interop`. Works with `--wasm` and with cross-origin isolated pages. |
-| 🖥️ **System fullscreen** | The fullscreen button uses the platform's own fullscreen. No Flutter-side re-parenting. |
+| 🖥️ **System fullscreen** | The fullscreen button uses the platform's own fullscreen. No reload and no second WebView. |
 | 🎨 **Bring your own UI** | One `controlsBuilder` hook swaps YouTube's controls for your Flutter widgets. |
 | 🪪 **Client identity built in** | Your app id is sent as Referer and origin, as YouTube [requires](https://developers.google.com/youtube/terms/required-minimum-functionality#embedded-player-api-client-identity). Goodbye, error 153. |
 | 👀 **Polite autoplay** | Starts only when at least half the player is visible, one player at a time. |
@@ -35,9 +35,9 @@
 | 🔒 **Privacy first** | Privacy-enhanced mode (`youtube-nocookie.com`) is on by default. |
 | 📝 **Captions, playlists, 360°** | Caption size and reload, playlists with loop and shuffle, spherical video controls. |
 
-| Android | iOS | macOS | Web |
-|:-:|:-:|:-:|:-:|
-| ✅ | ✅ | ✅ | ✅ (JS & Wasm) |
+| Android | iOS | macOS | Linux | Web |
+|:-:|:-:|:-:|:-:|:-:|
+| ✅ | ✅ | ✅ | ✅ | ✅ (JS & Wasm) |
 
 ---
 
@@ -83,10 +83,14 @@ Then a few platform notes:
 - 🍎 **iOS / macOS:** requires Swift Package Manager (Flutter's default).
   CocoaPods is not supported.
 - 💻 **macOS:** enable `com.apple.security.network.client` in your entitlements.
+- 🐧 **Linux:** install WebKitGTK 4.1 and the Wayland client development
+  libraries. See [youtube_player_linux](https://pub.dev/packages/youtube_player_linux)
+  for distribution package names.
 - 🌐 **Web with `--wasm` multithreading (COOP/COEP headers):** set
   `YoutubePlayerParams(webCredentialless: true)`.
 - 🪪 **Custom client identity:** set `YoutubePlayerParams(appId: 'com.example.app')`.
-  It defaults to the Android application id or Apple bundle id.
+  It defaults to the Android application id or Apple bundle id. Linux has no
+  bundle identifier, so `appId` is required there.
 
 ## 🎬 2. Press play
 
@@ -127,10 +131,10 @@ final progress = controller.currentTime / controller.duration;
 
 🔬 **Why?** Instead of platform channels (encode, queue, reply, `Future`),
 [Pigeon](https://pub.dev/packages/pigeon)'s Native Interop calls straight into
-Kotlin over JNI and Swift over `dart:ffi`, and the web uses `dart:js_interop`.
-Player state is pushed back the same way and cached, so reads are instant.
-Only queries YouTube doesn't push (such as `playlist`, `videoUrl` and
-`getOptions`) still return a `Future`.
+Kotlin over JNI and Swift over `dart:ffi`. The web uses `dart:js_interop`, and
+Linux exchanges messages with its WebKitGTK helper. Player state is pushed back
+and cached either way, so reads are instant. Only queries YouTube doesn't push
+(such as `playlist`, `videoUrl` and `getOptions`) still return a `Future`.
 
 | | |
 |---|---|
@@ -177,15 +181,16 @@ rebuilds on every value change, and `context.ytController` works inside it.
 > - The controls are fixed when the player is created, so decide on
 >   `controlsBuilder` before the player is first shown.
 > - The overlay is not shown in native fullscreen. A custom fullscreen button
->   can call `enterFullScreen()` on Android, macOS and the web; iPhone only
+>   can call `enterFullScreen()` on Android, macOS, Linux and the web; iPhone only
 >   allows the player's own button.
 
 ## 📺 6. Go big
 
 The fullscreen button (`showFullscreenButton`, on by default) uses the
-platform's own fullscreen: WebKit on iOS/macOS, a custom view on Android, the
-browser on the web. `controller.value.isFullScreen` and
-`setFullScreenListener` reflect it.
+platform integration for each platform: a custom view on Android, WebKit on
+iOS and macOS, a fullscreen Flutter route and desktop window on Linux, and the
+browser on the web. `controller.value.isFullScreen` and `setFullScreenListener`
+reflect it.
 
 `enterFullScreen()` returns whether the platform accepted the request. Some
 platforms only allow fullscreen from a user gesture, and iPhone only allows it
@@ -199,7 +204,7 @@ externally. A related or end-screen video loads in place instead.
 
 ### 🙈 Hide elements
 
-On Android, iOS and macOS you can hide parts of YouTube's own player UI:
+On Android, iOS, macOS and Linux you can hide parts of YouTube's own player UI:
 
 ```dart
 final controller = YoutubePlayerController.fromVideoId(

@@ -1,6 +1,6 @@
 name: youtube_player
-description: Play YouTube videos with the official IFrame Player API, in a minimal native WebView on Android, iOS, macOS, Windows and Linux, and in the page on the web.
-version: 4.0.3
+description: Play YouTube videos with the official IFrame Player API, in a minimal native WebView on Android, iOS, macOS and Linux, and in the page on the web.
+version: 4.1.0
 repository: https://github.com/sarbagyastha/youtube_player_flutter
 homepage: https://github.com/sarbagyastha/youtube_player_flutter/tree/main/packages/youtube_player
 
@@ -14,8 +14,8 @@ topics:
 resolution: workspace
 
 environment:
-  sdk: ^3.14.0
-  flutter: '>=3.50.0'
+  sdk: ^3.14.2
+  flutter: '>=3.50.2'
 
 dependencies:
   flutter:
@@ -23,6 +23,7 @@ dependencies:
   youtube_player_android: ^0.1.2
   youtube_player_darwin: ^0.1.2
   youtube_player_html: ^0.1.2
+  youtube_player_linux: ^0.1.0
   youtube_player_platform_interface: ^0.1.2
 
 dev_dependencies:
@@ -40,6 +41,8 @@ flutter:
         default_package: youtube_player_darwin
       macos:
         default_package: youtube_player_darwin
+      linux:
+        default_package: youtube_player_linux
       web:
         default_package: youtube_player_html
 
@@ -47,4 +50,5 @@ platforms:
   android:
   ios:
   macos:
+  linux:
   web:

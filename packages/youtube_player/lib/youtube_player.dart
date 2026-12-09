@@ -5,7 +5,7 @@
 /// Play YouTube videos inline in Flutter, through the official
 /// [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference).
 ///
-/// Works on Android, iOS, macOS and the web. Add the package and you are set;
+/// Works on Android, iOS, macOS, Linux and the web. Add the package and you are set;
 /// the right implementation is picked for each platform automatically.
 ///
 /// ## Getting started
@@ -44,12 +44,12 @@
 ///   Flutter widgets.
 /// * [YoutubePlayerController.elementVisibility] and
 ///   [YoutubePlayerController.onNavigationRequest]: hide parts of YouTube's UI
-///   and decide where link and button clicks go. Android, iOS and macOS only.
+///   and decide where link and button clicks go. Android, iOS, macOS and Linux only.
 ///
 /// ## Requirements
 ///
-/// * Dart 3.14 or newer
-/// * Flutter 3.50 or newer
+/// * Dart 3.14.2 or newer
+/// * Flutter 3.50.2 or newer
 ///
 /// ## Good to know
 ///
@@ -60,7 +60,8 @@
 ///   without any setup.
 /// * On iOS and macOS the app must use Swift Package Manager (Flutter's
 ///   default). On macOS, enable the `com.apple.security.network.client`
-///   entitlement.
+///   entitlement. Linux requires WebKitGTK 4.1 and an explicit
+///   [YoutubePlayerParams.appId].
 library;
 
 export 'package:youtube_player_platform_interface/youtube_player_platform_interface.dart'

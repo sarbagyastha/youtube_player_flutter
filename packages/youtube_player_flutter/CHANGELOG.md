@@ -1,3 +1,11 @@
+## 11.1.0
+
+**December 9, 2026**
+
+- Adds Linux support through `youtube_player` 4.1.0.
+- The desktop window follows Flutter fullscreen on Linux.
+- Requires Dart `^3.14.2` and Flutter `>=3.50.2`.
+
 ## 11.0.0
 **November 17, 2026**
 

@@ -55,6 +55,7 @@ final class _Options {
     ..backgroundColor = backgroundColor;
 
   YoutubePlayerParams toParams() => YoutubePlayerParams(
+    appId: exampleAppId,
     mute: mute,
     showControls: showControls,
     showFullscreenButton: showFullscreenButton,

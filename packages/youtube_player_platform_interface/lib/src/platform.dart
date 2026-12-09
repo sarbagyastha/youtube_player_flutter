@@ -24,7 +24,7 @@ abstract class YoutubePlayerPlatform() extends PlatformInterface {
       _instance ??
       (throw UnsupportedError(
         'youtube_player has no implementation for this platform. '
-        'Supported: Android, iOS, macOS, web, Windows, Linux.',
+        'Supported: Android, iOS, macOS, Linux and web.',
       ));
 
   /// Registers [instance] as the platform implementation.
