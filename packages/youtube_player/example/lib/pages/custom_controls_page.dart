@@ -12,8 +12,10 @@ class const CustomControlsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DemoScaffold(
     title: 'Custom controls',
-    create: () => YoutubePlayerController.fromVideoId(videoId: videoIds[2]),
-    // No params needed: controlsBuilder turns YouTube's controls off.
+    create: () => YoutubePlayerController.fromVideoId(
+      videoId: videoIds[2],
+      params: const YoutubePlayerParams(appId: exampleAppId),
+    ),
     playerBuilder: (context, controller) => YoutubePlayer(
       controller: controller,
       controlsBuilder: (context, value) => PlayerOverlay(value),

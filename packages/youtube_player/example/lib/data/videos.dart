@@ -1,3 +1,7 @@
+/// Linux needs an explicit client identity because desktop apps have no
+/// bundle identifier.
+const exampleAppId = 'np.com.sarbagyastha.youtube-player.example';
+
 /// Regular videos used across the demos.
 const videoIds = [
   'tcodrIK2P_I',

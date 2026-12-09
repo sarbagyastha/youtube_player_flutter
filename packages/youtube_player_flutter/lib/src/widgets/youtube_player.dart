@@ -132,7 +132,10 @@ class _YoutubePlayerState extends State<YoutubePlayer>
   /// The player that most recently started playing; the only one that
   /// reacts to rotation when several are on screen.
   static _YoutubePlayerState? _active;
+  static var _nextLinuxWindowFullscreenToken = 0;
 
+  late final _linuxWindowFullscreenToken =
+      'youtube_player_flutter.${++_nextLinuxWindowFullscreenToken}';
   late final _overlayCtrl = OverlayController(
     autoHideDuration: widget.autoHideDuration,
   );
@@ -247,6 +250,7 @@ class _YoutubePlayerState extends State<YoutubePlayer>
     applyFullScreenSystemUi(
       lock: lock,
       orientation: widget.controller.params.fullscreenOrientation,
+      linuxWindowToken: _linuxWindowFullscreenToken,
     );
     // Covers the system back button / gesture as well as exit().
     route.popped.whenComplete(() {
@@ -271,7 +275,7 @@ class _YoutubePlayerState extends State<YoutubePlayer>
     _fullScreen
       ..isLocked = false
       ..value = false;
-    restoreSystemUi();
+    restoreSystemUi(linuxWindowToken: _linuxWindowFullscreenToken);
     if (mounted) widget.onFullScreenChanged?.call(false);
   }
 
@@ -364,7 +368,7 @@ class _YoutubePlayerState extends State<YoutubePlayer>
       // The route still hosts the player; the navigator cannot change during
       // finalization, so remove it once this frame is done.
       _route = null;
-      restoreSystemUi();
+      restoreSystemUi(linuxWindowToken: _linuxWindowFullscreenToken);
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (route.isActive) route.navigator?.removeRoute(route);
         SchedulerBinding.instance.addPostFrameCallback((_) {

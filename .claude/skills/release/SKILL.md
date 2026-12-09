@@ -13,12 +13,12 @@ Packages, tag prefixes and release order (earlier rows are depended on by later 
 |---|---|---|---|
 | old | `youtube_player_iframe_web` | `yp_iframe_web` | `youtube_player_iframe_web` in `youtube_player_iframe` |
 | old | `youtube_player_iframe` | `yp_iframe` | none |
-| new | `youtube_player_platform_interface` | `yp_pi` | `youtube_player_platform_interface` in android, darwin, html, `youtube_player` |
-| new | `youtube_player_android` / `youtube_player_darwin` / `youtube_player_html` | `yp_android` / `yp_darwin` / `yp_html` | same-named key in `youtube_player` |
+| new | `youtube_player_platform_interface` | `yp_pi` | `youtube_player_platform_interface` in android, darwin, html, linux, `youtube_player` |
+| new | `youtube_player_android` / `youtube_player_darwin` / `youtube_player_html` / `youtube_player_linux` | `yp_android` / `yp_darwin` / `yp_html` / `yp_linux` | same-named key in `youtube_player` |
 | new | `youtube_player` | `yp` | `youtube_player` in `youtube_player_flutter` |
 | new | `youtube_player_flutter` | `yp_flutter` | none |
 
-`youtube_player_windows` (`yp_windows`) and `youtube_player_linux` (`yp_linux`) are not created yet; when added, put them in the android/darwin/html tier and add them to the root `pubspec.yaml` `workspace:` and `melos.categories.publishable` lists.
+`youtube_player_windows` (`yp_windows`) is not created yet; when added, put it in the android/darwin/html/linux tier and add it to the root `pubspec.yaml` `workspace:` and `melos.categories.publishable` lists.
 
 1. **Preconditions**: working tree clean and on `develop` or `main`; run `git pull`. If not, stop and ask. If no package given, ask which one from the table.
 2. **Changes**: find the last tag `git describe --tags --match '<prefix>-v*' --abbrev=0` (prefix from the table); fall back to the old full-name tag, then to the commit that last touched the pubspec version. Review `git log <tag>..HEAD -- packages/<package>`. A package with no tag yet is a first release: use its current pubspec version as is.

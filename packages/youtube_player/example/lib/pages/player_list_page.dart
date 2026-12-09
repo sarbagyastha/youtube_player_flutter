@@ -19,7 +19,7 @@ class _PlayerListPageState extends State<PlayerListPage> {
       YoutubePlayerController.fromVideoId(
         videoId: id,
         autoPlay: true,
-        params: const YoutubePlayerParams(mute: true),
+        params: const YoutubePlayerParams(appId: exampleAppId, mute: true),
       ),
   ];
 

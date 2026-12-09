@@ -6,8 +6,8 @@ version: 1.0.0
 resolution: workspace
 
 environment:
-  sdk: ^3.14.0
-  flutter: '>=3.50.0'
+  sdk: ^3.14.2
+  flutter: '>=3.50.2'
 
 dependencies:
   flutter:

@@ -18,7 +18,7 @@ class const SphericalPage({super.key}) extends StatelessWidget {
     create: () => YoutubePlayerController.fromVideoId(
       videoId: sphericalVideoId,
       autoPlay: true,
-      params: const YoutubePlayerParams(mute: true),
+      params: const YoutubePlayerParams(appId: exampleAppId, mute: true),
     ),
     children: const [
       VideoHeader(),

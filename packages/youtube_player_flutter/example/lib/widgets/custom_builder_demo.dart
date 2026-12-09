@@ -5,6 +5,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
+import '../data.dart';
+
 class CustomBuilderDemo extends StatefulWidget {
   const CustomBuilderDemo({super.key});
 
@@ -22,6 +24,7 @@ class _CustomBuilderDemoState extends State<CustomBuilderDemo> {
       videoId: 'tcodrIK2P_I',
       autoPlay: false,
       startSeconds: 80,
+      params: const YoutubePlayerParams(appId: exampleAppId),
     );
   }
 

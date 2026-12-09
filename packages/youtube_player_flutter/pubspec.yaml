@@ -1,6 +1,6 @@
 name: youtube_player_flutter
 description: Flutter plugin for playing or streaming inline YouTube videos using the official iFrame player API. Powered by youtube_player.
-version: 11.0.0
+version: 11.1.0
 repository: https://github.com/sarbagyastha/youtube_player_flutter
 homepage: https://github.com/sarbagyastha/youtube_player_flutter/tree/main/packages/youtube_player_flutter
 
@@ -14,14 +14,14 @@ topics:
 resolution: workspace
 
 environment:
-  sdk: ^3.14.0
-  flutter: '>=3.50.0'
+  sdk: ^3.14.2
+  flutter: '>=3.50.2'
 
 dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.0
-  youtube_player: ^4.0.2
+  youtube_player: ^4.1.0
 
 dev_dependencies:
   flutter_test:
@@ -38,6 +38,7 @@ platforms:
   android:
   ios:
   macos:
+  linux:
   web:
 
 screenshots:

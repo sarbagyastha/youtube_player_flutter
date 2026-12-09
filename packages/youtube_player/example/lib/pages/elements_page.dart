@@ -48,7 +48,10 @@ class _ElementsPageState extends State<ElementsPage> {
     title: 'Player elements',
     create: () => YoutubePlayerController.fromVideoId(
       videoId: videoIds[3],
-      params: const YoutubePlayerParams(customElements: {_topBar}),
+      params: const YoutubePlayerParams(
+        appId: exampleAppId,
+        customElements: {_topBar},
+      ),
       elementVisibility: (element) => element != PlayerElement.watchLaterButton,
       onNavigationRequest: _onNavigation,
     ),

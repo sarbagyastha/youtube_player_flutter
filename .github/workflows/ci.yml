@@ -21,6 +21,30 @@ jobs:
       - run: flutter pub get
       - run: dart run melos run analyze
 
+  linux:
+    name: Linux build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev \
+            libwebkit2gtk-4.1-dev libwayland-dev libxkbcommon-dev libpixman-1-dev \
+            libegl-dev libepoxy-dev
+      - run: flutter pub get
+      - name: Build youtube_player example
+        working-directory: packages/youtube_player/example
+        run: flutter build linux --debug
+      - name: Build youtube_player_flutter example
+        working-directory: packages/youtube_player_flutter/example
+        run: flutter build linux --debug
+
   wasm:
     name: Wasm build
     runs-on: ubuntu-latest

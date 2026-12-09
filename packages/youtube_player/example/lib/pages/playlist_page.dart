@@ -17,7 +17,9 @@ class const PlaylistPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DemoScaffold(
     title: 'Playlists',
-    create: () => YoutubePlayerController()..cuePlaylist(list: videoIds),
+    create: () => YoutubePlayerController(
+      params: const YoutubePlayerParams(appId: exampleAppId),
+    )..cuePlaylist(list: videoIds),
     children: const [
       VideoHeader(),
       SectionCard(

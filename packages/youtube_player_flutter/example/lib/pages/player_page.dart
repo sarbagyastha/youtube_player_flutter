@@ -39,6 +39,7 @@ class _PlayerPageState extends State<PlayerPage> {
       videoId: videoIds[_currentIndex.value],
       autoPlay: false,
       params: const YoutubePlayerParams(
+        appId: exampleAppId,
         mute: false,
         enableCaption: false,
         strictRelatedVideos: true,
@@ -110,7 +111,12 @@ class _PlayerPageState extends State<PlayerPage> {
       // never moves with the scroll offset costs nothing per scroll frame.
       body: Column(
         children: [
-          YoutubePlayer(controller: _controller),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: YoutubePlayer(controller: _controller),
+            ),
+          ),
           Expanded(
             child: CustomScrollView(
               slivers: [

@@ -11,6 +11,7 @@ workspace:
   - packages/youtube_player_android
   - packages/youtube_player_darwin
   - packages/youtube_player_html
+  - packages/youtube_player_linux
   - packages/youtube_player
   - packages/youtube_player/example
 
@@ -44,6 +45,7 @@ melos:
       - packages/youtube_player_android
       - packages/youtube_player_darwin
       - packages/youtube_player_html
+      - packages/youtube_player_linux
       - packages/youtube_player
   scripts:
     icon:

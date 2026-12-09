@@ -1,0 +1,36 @@
+name: youtube_player_linux
+description: Linux implementation of the youtube_player plugin, hosting the YouTube IFrame Player API in WebKitGTK composited as a Flutter texture.
+version: 0.1.0
+homepage: https://github.com/sarbagyastha/youtube_player_flutter/tree/main/packages/youtube_player_linux
+repository: https://github.com/sarbagyastha/youtube_player_flutter
+issue_tracker: https://github.com/sarbagyastha/youtube_player_flutter/issues
+
+topics:
+  - youtube
+  - video
+  - player
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.2
+  flutter: '>=3.50.2'
+
+flutter:
+  plugin:
+    implements: youtube_player
+    platforms:
+      linux:
+        pluginClass: YoutubePlayerLinuxPlugin
+        dartPluginClass: LinuxYoutubePlayer
+
+dependencies:
+  flutter:
+    sdk: flutter
+  wayland_native_view: ^0.0.4
+  youtube_player_platform_interface: ^0.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
