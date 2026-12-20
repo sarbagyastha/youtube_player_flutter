@@ -87,6 +87,11 @@ class YoutubePlayerController({
     ElementVisibility? elementVisibility,
     NavigationRequestHandler? onNavigationRequest,
   }) {
+    assert(
+      videoId != _liveStreamId,
+      'live_stream is not a video id; play a channel\'s live stream with '
+      'YoutubePlayerController.fromChannelLive',
+    );
     final controller = YoutubePlayerController(
       params: params,
       onLoadError: onLoadError,
@@ -111,11 +116,50 @@ class YoutubePlayerController({
     return controller;
   }
 
+  /// Creates a controller that plays the current live stream of the channel
+  /// [channelId] (`UC` followed by 22 characters), cued, or playing when
+  /// [autoPlay].
+  ///
+  /// This is YouTube's `embed/live_stream?channel=<channelId>` embed: the
+  /// player follows whatever the channel is streaming. When the channel is
+  /// not live, YouTube shows its own "offline" message. Get the id from a
+  /// channel URL with [convertUrlToChannelId]; `@handle` URLs do not contain
+  /// it.
+  ///
+  /// The IFrame API cannot switch an existing player to a channel's live
+  /// stream, so create a new controller for each channel.
+  factory fromChannelLive({
+    required String channelId,
+    YoutubePlayerParams params = const YoutubePlayerParams(),
+    bool autoPlay = false,
+    void Function(YoutubeLoadError error)? onLoadError,
+    ElementVisibility? elementVisibility,
+    NavigationRequestHandler? onNavigationRequest,
+  }) {
+    assert(
+      _channelIdPattern.hasMatch(channelId),
+      'Not a YouTube channel id (UC + 22 characters): $channelId',
+    );
+    return YoutubePlayerController(
+        params: params,
+        onLoadError: onLoadError,
+        elementVisibility: elementVisibility,
+        onNavigationRequest: onNavigationRequest,
+        key: channelId,
+      )
+      .._liveChannelId = channelId
+      .._autoPlayPending = autoPlay;
+  }
+
   /// The video passed to [YoutubePlayerController.fromVideoId], if any.
   String? get initialVideoId => _initialVideoId;
   String? _initialVideoId;
   int? _start;
   int? _end;
+
+  /// The channel passed to [YoutubePlayerController.fromChannelLive], if any.
+  String? get liveChannelId => _liveChannelId;
+  String? _liveChannelId;
 
   static bool _isWhole(double? seconds) =>
       seconds == null || seconds == seconds.roundToDouble();
@@ -160,7 +204,8 @@ class YoutubePlayerController({
         params.toHostParams(
           hiddenElements: _hidden.values.toSet(),
           interceptButtons: onNavigationRequest != null,
-          videoId: initialVideoId,
+          videoId: _liveChannelId != null ? _liveStreamId : initialVideoId,
+          liveChannelId: _liveChannelId,
           customControls: customControls,
           backgroundColor: backgroundColor,
           start: _start,
@@ -565,8 +610,17 @@ class YoutubePlayerController({
 
   /// Loads the video in any common YouTube [url] form (watch, youtu.be,
   /// embed, shorts, live).
+  ///
+  /// A channel's live stream URL (`embed/live_stream?channel=…`,
+  /// `/channel/<id>/live`) has no video id and cannot be loaded into an
+  /// existing player; use [YoutubePlayerController.fromChannelLive].
   void loadVideo(String url) {
     final videoId = convertUrlToId(url);
+    assert(
+      videoId != null || convertUrlToChannelId(url) == null,
+      '$url is a channel live stream; use '
+      'YoutubePlayerController.fromChannelLive',
+    );
     assert(videoId != null, 'No YouTube video id in $url');
     if (videoId != null) loadVideoById(videoId: videoId);
   }
@@ -747,10 +801,10 @@ class YoutubePlayerController({
   /// Extracts the video id from common YouTube URL forms, or returns `null`.
   static String? convertUrlToId(String url, {bool trimWhitespaces = true}) {
     final input = trimWhitespaces ? url.trim() : url;
-    if (_idPattern.hasMatch(input)) return input;
+    if (_isVideoId(input)) return input;
     final uri = Uri.tryParse(input);
     if (uri == null) return null;
-    final host = uri.host.replaceFirst(RegExp(r'^(www\.|m\.|music\.)'), '');
+    final host = _bareHost(uri);
     final id = switch ((host, uri.pathSegments)) {
       ('youtu.be', [final id, ...]) => id,
       ('youtube.com' || 'youtube-nocookie.com', ['watch']) =>
@@ -762,10 +816,45 @@ class YoutubePlayerController({
         id,
       _ => null,
     };
-    return id != null && _idPattern.hasMatch(id) ? id : null;
+    return id != null && _isVideoId(id) ? id : null;
   }
 
+  /// Extracts the channel id from a channel live stream URL
+  /// (`embed/live_stream?channel=<id>`, `/channel/<id>`,
+  /// `/channel/<id>/live`) or a bare channel id, or returns `null`.
+  ///
+  /// `@handle`, `/c/` and `/user/` URLs do not contain the channel id, so
+  /// they return `null`.
+  static String? convertUrlToChannelId(
+    String url, {
+    bool trimWhitespaces = true,
+  }) {
+    final input = trimWhitespaces ? url.trim() : url;
+    if (_channelIdPattern.hasMatch(input)) return input;
+    final uri = Uri.tryParse(input);
+    if (uri == null) return null;
+    final host = _bareHost(uri);
+    if (host != 'youtube.com' && host != 'youtube-nocookie.com') return null;
+    final id = switch (uri.pathSegments) {
+      ['embed', _liveStreamId] => uri.queryParameters['channel'],
+      ['channel', final id, ...] => id,
+      _ => null,
+    };
+    return id != null && _channelIdPattern.hasMatch(id) ? id : null;
+  }
+
+  /// The embed's placeholder for "this channel's live stream". It has the
+  /// shape of a video id but is not one.
+  static const _liveStreamId = 'live_stream';
+
+  static String _bareHost(Uri uri) =>
+      uri.host.replaceFirst(RegExp(r'^(www\.|m\.|music\.)'), '');
+
+  static bool _isVideoId(String id) =>
+      id != _liveStreamId && _idPattern.hasMatch(id);
+
   static final _idPattern = RegExp(r'^[A-Za-z0-9_-]{11}$');
+  static final _channelIdPattern = RegExp(r'^UC[A-Za-z0-9_-]{22}$');
 
   /// The video id of an in-player related / end-screen video link, which
   /// should play in place rather than open externally.

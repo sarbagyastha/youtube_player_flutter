@@ -144,6 +144,111 @@ void main() {
     expect(params.host, 'https://www.youtube-nocookie.com');
   });
 
+  group('channel live stream', () {
+    const channelId = 'UCSJ4gkVC6NrvII8umztf0Ow';
+
+    test('fromChannelLive embeds live_stream with the channel', () async {
+      final controller = YoutubePlayerController.fromChannelLive(
+        channelId: channelId,
+      );
+      expect(controller.liveChannelId, channelId);
+      expect(controller.initialVideoId, isNull);
+      expect(controller.key, channelId);
+      unawaited(controller.host);
+      await pump();
+      final params = platform.params.single;
+      expect(params.videoId, 'live_stream');
+      expect(params.playerVars['channel'], channelId);
+    });
+
+    test('fromChannelLive(autoPlay) plays once ready', () async {
+      final controller = YoutubePlayerController.fromChannelLive(
+        channelId: channelId,
+        autoPlay: true,
+      );
+      expect(controller.hasPendingAutoPlay, isTrue);
+      controller.close();
+    });
+
+    test('fromChannelLive rejects a non-channel id', () {
+      expect(
+        () => YoutubePlayerController.fromChannelLive(channelId: 'dQw4w9WgXcQ'),
+        throwsAssertionError,
+      );
+    });
+
+    test('fromVideoId rejects the live_stream placeholder', () {
+      expect(
+        () => YoutubePlayerController.fromVideoId(videoId: 'live_stream'),
+        throwsAssertionError,
+      );
+    });
+
+    test('a plain video carries no channel', () async {
+      final controller = YoutubePlayerController.fromVideoId(
+        videoId: 'dQw4w9WgXcQ',
+      );
+      unawaited(controller.host);
+      await pump();
+      expect(platform.params.single.playerVars.containsKey('channel'), isFalse);
+    });
+
+    test('loadVideo rejects a channel live URL', () async {
+      final controller = YoutubePlayerController();
+      unawaited(controller.host);
+      await pump();
+      final host = platform.hosts.single..emit(const ReadyEvent());
+      await pump();
+      expect(
+        () => controller.loadVideo(
+          'https://www.youtube.com/embed/live_stream?channel=$channelId',
+        ),
+        throwsA(
+          isA<AssertionError>().having(
+            (e) => e.message,
+            'message',
+            contains('fromChannelLive'),
+          ),
+        ),
+      );
+      expect(host.calls, isEmpty);
+    });
+
+    test('convertUrlToChannelId', () {
+      for (final url in [
+        channelId,
+        '  $channelId  ',
+        'https://www.youtube.com/embed/live_stream?channel=$channelId',
+        'https://www.youtube-nocookie.com/embed/live_stream?channel=$channelId',
+        'https://www.youtube.com/channel/$channelId',
+        'https://www.youtube.com/channel/$channelId/live',
+        'https://m.youtube.com/channel/$channelId/live?si=x',
+      ]) {
+        expect(
+          YoutubePlayerController.convertUrlToChannelId(url),
+          channelId,
+          reason: url,
+        );
+      }
+      for (final url in [
+        'https://www.youtube.com/@LofiGirl/live',
+        'https://www.youtube.com/c/LofiGirl/live',
+        'https://www.youtube.com/user/LofiGirl/live',
+        'https://www.youtube.com/embed/live_stream',
+        'https://www.youtube.com/embed/live_stream?channel=nope',
+        'https://www.youtube.com/live/dQw4w9WgXcQ',
+        'https://example.com/channel/$channelId',
+        'dQw4w9WgXcQ',
+      ]) {
+        expect(
+          YoutubePlayerController.convertUrlToChannelId(url),
+          isNull,
+          reason: url,
+        );
+      }
+    });
+  });
+
   test('caches state from events', () async {
     final controller = YoutubePlayerController();
     unawaited(controller.host);
@@ -587,6 +692,13 @@ void main() {
       YoutubePlayerController.convertUrlToId('https://youtu.be/short'),
       isNull,
     );
+    for (final url in [
+      'live_stream',
+      'https://www.youtube.com/embed/live_stream?channel=UCSJ4gkVC6NrvII8umztf0Ow',
+      'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/live',
+    ]) {
+      expect(YoutubePlayerController.convertUrlToId(url), isNull, reason: url);
+    }
   });
 
   test('params map to documented playerVars only', () {

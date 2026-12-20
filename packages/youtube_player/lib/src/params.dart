@@ -153,6 +153,8 @@ final class const YoutubePlayerParams({
   ///
   /// With [customControls], the iframe also ignores pointer events; see
   /// [toPlayerVars]. [start] / [end] (whole seconds) bound the initial video.
+  /// [liveChannelId] plays that channel's live stream; pass `live_stream` as
+  /// [videoId] with it.
   ///
   /// [hiddenElements] start hidden; with [interceptButtons], clicks on
   /// non-link elements wait for the app's decision.
@@ -160,6 +162,7 @@ final class const YoutubePlayerParams({
     Set<PlayerElement> hiddenElements = const {},
     bool interceptButtons = false,
     String? videoId,
+    String? liveChannelId,
     Color? backgroundColor,
     bool customControls = false,
     int? start,
@@ -169,6 +172,7 @@ final class const YoutubePlayerParams({
       ...toPlayerVars(customControls: customControls),
       'start': ?start,
       'end': ?end,
+      'channel': ?liveChannelId,
     },
     videoId: videoId,
     host: host,
