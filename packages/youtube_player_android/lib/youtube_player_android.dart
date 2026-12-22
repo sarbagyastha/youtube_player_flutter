@@ -89,6 +89,7 @@ final class AndroidYoutubePlayer({
           hidden: params.hiddenElements,
           customElements: params.customElements,
           interceptButtons: params.interceptButtons,
+          preferOriginalAudio: params.preferOriginalAudio,
         ),
       ),
       buildPlayerPage(params),

@@ -1,3 +1,9 @@
+## 0.1.4
+
+**December 22, 2026**
+
+- `preferOriginalAudio` in `YoutubeHostParams` and `buildFrameScript`, to switch a dubbed video back to its original audio.
+
 ## 0.1.3
 
 **November 21, 2026**

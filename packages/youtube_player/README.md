@@ -217,6 +217,16 @@ share, watch later, copy link, more videos, related videos, end screen, cards
 and more. Use `PlayerElement.custom('<css selector>')` for anything else, and
 add it to `YoutubePlayerParams.customElements` so clicks on it are recognised.
 
+### 🔊 Keep the original audio
+
+YouTube can start a video on an auto-dubbed track. Ask for the original one:
+
+```dart
+const params = YoutubePlayerParams(preferOriginalAudio: true);
+```
+
+It works on Android, iOS and macOS, and relies on undocumented behaviour of the YouTube player, so it may stop working without notice.
+
 ### 🚦 Decide where clicks go
 
 `onNavigationRequest` is asked before a link or button click goes anywhere.

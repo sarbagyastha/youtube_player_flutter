@@ -178,6 +178,10 @@ final class const YoutubeHostParams({
   /// until `YoutubePlayerHost.resolveClick`. Links are always reported
   /// through `YoutubePlayerHost.navigations`. Native only.
   final bool interceptButtons = false,
+
+  /// Whether a video that starts on a dubbed audio track is switched back to
+  /// its original one. Native only.
+  final bool preferOriginalAudio = false,
 });
 
 /// A click on the player UI that would leave the player or open one of

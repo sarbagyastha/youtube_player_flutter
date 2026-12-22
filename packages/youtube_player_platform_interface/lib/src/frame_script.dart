@@ -16,7 +16,9 @@ import 'script_json.dart';
 ///   it navigate, so the app decides what happens;
 /// * when [interceptButtons] is set, holds clicks on other matched elements
 ///   (e.g. the share button) until the app resolves them;
-/// * applies `hidden` and `resolve` messages from the player page.
+/// * applies `hidden` and `resolve` messages from the player page;
+/// * when [preferOriginalAudio] is set, switches a video that starts on a
+///   dubbed audio track back to its original one.
 ///
 /// It talks only to the player page, via `postMessage`. Clicks are matched
 /// against [PlayerElement.values], [customElements] and [hidden].
@@ -24,6 +26,7 @@ String buildFrameScript({
   Set<PlayerElement> hidden = const {},
   Set<PlayerElement> customElements = const {},
   bool interceptButtons = false,
+  bool preferOriginalAudio = false,
 }) {
   final elements = {...PlayerElement.values, ...customElements, ...hidden};
   final config = {
@@ -36,6 +39,7 @@ String buildFrameScript({
         if (e.selector.isNotEmpty) e.selector,
     ],
     'ib': interceptButtons,
+    'oa': preferOriginalAudio,
   };
   return _template.replaceFirst('__CONFIG__', scriptSafeJson(config));
 }
@@ -115,6 +119,52 @@ const _template = r'''
       try { el.click(); } finally { replaying = false; }
     }
   });
+
+  // YouTube may start a video on an auto-dubbed track. The IFrame API has no
+  // audio track methods, so this uses the embed player's undocumented ones. If
+  // they change, the video plays as YouTube chose.
+  if (C.oa) {
+    // The track object keeps {id, name} under a minified key.
+    const trackId = (t) => {
+      for (const v of Object.values(t || {})) {
+        if (v && typeof v.id === 'string' && typeof v.name === 'string') {
+          return v.id;
+        }
+      }
+      return '';
+    };
+    let video, settled = false, attempts = 0;
+    // Loading a video empties the media element, even if it is the same one.
+    d.addEventListener('emptied', () => {
+      settled = false;
+      attempts = 0;
+    }, true);
+    setInterval(() => {
+      const p = d.getElementById('movie_player');
+      if (!p || typeof p.getAvailableAudioTracks !== 'function') return;
+      try {
+        const id = (p.getVideoData() || {}).video_id;
+        if (id !== video) {
+          video = id;
+          settled = false;
+          attempts = 0;
+        }
+        // 1 is "playing".
+        if (settled || attempts >= 5 || p.getPlayerState() !== 1) return;
+        const tracks = p.getAvailableAudioTracks() || [];
+        // YouTube ends the id of the original track with ".4".
+        const original = tracks.find((t) => trackId(t).endsWith('.4'));
+        if (tracks.length < 2 || !original) return;
+        // Once it has played the original, leave later choices to the viewer.
+        if (trackId(p.getAudioTrack()) === trackId(original)) {
+          settled = true;
+          return;
+        }
+        attempts++;
+        p.setAudioTrack(original);
+      } catch (_) {}
+    }, 500);
+  }
 
   send({__yp: 'frameReady'});
 })();

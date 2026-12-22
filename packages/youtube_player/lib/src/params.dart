@@ -118,6 +118,14 @@ final class const YoutubePlayerParams({
   /// to be matched against, e.g. `{PlayerElement.custom('.ytp-chrome-top')}`.
   /// Android, iOS and macOS only.
   final Set<PlayerElement> customElements = const {},
+
+  /// Play a video's original audio when YouTube would start it on a dubbed
+  /// track. Once the original is playing, the viewer can still pick another.
+  ///
+  /// This relies on undocumented behaviour of the YouTube player, so it may
+  /// stop working without notice; the video then plays as YouTube chose.
+  /// Android, iOS and macOS only.
+  final bool preferOriginalAudio = false,
 }) {
   /// Creates player parameters; defaults match the IFrame API's.
   this;
@@ -185,6 +193,7 @@ final class const YoutubePlayerParams({
     hiddenElements: hiddenElements,
     customElements: customElements,
     interceptButtons: interceptButtons,
+    preferOriginalAudio: preferOriginalAudio,
   );
 
   static int _flag(bool value) => value ? 1 : 0;
