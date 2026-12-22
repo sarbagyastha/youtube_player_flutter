@@ -116,7 +116,7 @@ class _YoutubePlayerState extends State<YoutubePlayer>
       ..customControls = widget.controlsBuilder != null
       ..backgroundColor = widget.backgroundColor;
     final host = await controller.host;
-    if (!mounted || controller != widget.controller) return;
+    if (host == null || !mounted || controller != widget.controller) return;
     setState(() => _host = host);
   }
 

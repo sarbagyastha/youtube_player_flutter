@@ -78,6 +78,7 @@ final class FakePlatform extends YoutubePlayerPlatform
   final params = <YoutubeHostParams>[];
   var elementControl = true;
   final opened = <Uri>[];
+  Object? createError;
 
   @override
   bool openExternal(Uri uri) {
@@ -88,6 +89,7 @@ final class FakePlatform extends YoutubePlayerPlatform
   @override
   Future<YoutubePlayerHost> createHost(YoutubeHostParams params) async {
     this.params.add(params);
+    if (createError case final error?) throw error;
     return FakeHost()
       ..elementControl = elementControl
       ..let(hosts.add);
@@ -563,6 +565,28 @@ void main() {
     expect(platform.params.single.pointerEvents, 'none');
     expect(overlaySize, const Size(320, 180));
     expect(tester.getSize(find.byType(YoutubePlayer)), const Size(320, 180));
+  });
+
+  testWidgets('closing a controller whose host never came up is silent', (
+    tester,
+  ) async {
+    platform.createError = StateError('no host');
+    final controller = YoutubePlayerController();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: YoutubePlayer(
+          controller: controller,
+          autoPlayWhenVisible: false,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(controller.value.loadError, isNotNull);
+
+    controller.close();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 
   test('convertUrlToId', () {

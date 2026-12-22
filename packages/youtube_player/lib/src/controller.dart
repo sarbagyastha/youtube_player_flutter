@@ -232,11 +232,16 @@ class YoutubePlayerController({
   @internal
   Color? backgroundColor;
 
-  /// The platform host, created on first access.
+  /// The platform host, created on first access, or null when the controller
+  /// was closed before the host came up.
   @internal
-  Future<YoutubePlayerHost> get host {
+  Future<YoutubePlayerHost?> get host async {
     _ensureInit();
-    return _hostCompleter.future;
+    try {
+      return await _hostCompleter.future;
+    } on _Closed {
+      return null;
+    }
   }
 
   void _emit(YoutubePlayerValue value) {
