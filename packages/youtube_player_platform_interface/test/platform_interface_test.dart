@@ -261,6 +261,14 @@ void main() {
       expect(script, isNot(contains('"n":"unknown"')));
     });
 
+    test('frame script only restores original audio when asked', () {
+      expect(buildFrameScript(), contains('"oa":false'));
+      expect(
+        buildFrameScript(preferOriginalAudio: true),
+        contains('"oa":true'),
+      );
+    });
+
     test('player page relays the frame and starts hidden', () {
       final html = buildPlayerPage(
         const YoutubeHostParams(

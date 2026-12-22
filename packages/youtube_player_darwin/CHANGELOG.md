@@ -1,3 +1,9 @@
+## 0.1.4
+
+**December 22, 2026**
+
+- Support `preferOriginalAudio`.
+
 ## 0.1.3
 
 **November 21, 2026**

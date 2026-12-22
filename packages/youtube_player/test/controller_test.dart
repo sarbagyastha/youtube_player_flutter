@@ -250,6 +250,16 @@ void main() {
     expect(controller.value.isAutoplayBlocked, isFalse);
   });
 
+  test('preferOriginalAudio reaches the platform', () async {
+    final controller = YoutubePlayerController(
+      params: const YoutubePlayerParams(preferOriginalAudio: true),
+    );
+    unawaited(controller.host);
+    await pump();
+    expect(platform.params.single.preferOriginalAudio, isTrue);
+    controller.close();
+  });
+
   test('related video links load in place by default', () async {
     final controller = YoutubePlayerController();
     unawaited(controller.host);

@@ -1,3 +1,9 @@
+## 4.1.0
+
+**December 22, 2026**
+
+- `YoutubePlayerParams.preferOriginalAudio` plays a video's original audio when YouTube would start it on a dubbed track (Android, iOS and macOS; off by default).
+
 ## 4.0.3
 
 **November 21, 2026**
